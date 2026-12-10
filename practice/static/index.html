@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142628"><title>单人练习 · 结印道场</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="mast"><div class="wrap mast-inner"><div class="brand"><span class="brand-mark" aria-hidden="true">印</span>结印道场</div><span class="nav-current">单人练习</span><span class="local"><i></i>本地识别</span></div></header>
+<main class="wrap">
+<div class="intro"><div><h1>单人练习</h1><p>跟随手势图结印，保持片刻即可确认。</p></div>
+<label class="model-control">识别模型<select id="model"><option value="yolov8">YOLOv8n</option><option value="yolox">YOLOX-Nano</option></select></label></div>
+<div class="workbench">
+<section class="camera-panel" aria-label="摄像头练习"><div class="stage" id="stage">
+<div class="scenery"></div><video id="preview" autoplay muted playsinline></video><canvas id="overlay"></canvas>
+<div class="stage-head"><span class="monitor-label"><i></i>实时画面</span><label class="source-select"><select id="source" aria-label="画面来源"><option value="camera">电脑摄像头</option><option value="screen">共享投屏窗口</option></select></label></div>
+<div class="idle"><span class="camera-symbol" aria-hidden="true"></span><h2 id="captureTitle">摄像头待开启</h2><p id="captureHelp">让双手完整出现在画面中</p><button class="primary" id="start">开启摄像头</button></div>
+<div id="liveTools" hidden><span id="liveStatus">正在识别</span><button id="stop">停止采集</button></div>
+</div>
+<div class="readout"><div><span>当前识别</span><strong id="detected">—</strong></div><div><span>置信度</span><strong id="confidence">—</strong></div><div><span>推理耗时</span><strong id="latency">—</strong></div></div>
+</section>
+<section class="target-panel" aria-label="练习目标">
+<div class="tabs" role="group" aria-label="练习模式"><button id="single" aria-pressed="true">单印练习</button><button id="sequence" aria-pressed="false">连印练习</button></div>
+<div id="sequenceControl" hidden><span>练习组合</span><button id="openPresets" type="button" aria-haspopup="dialog"></button></div>
+<div class="target-title"><h2 id="targetName">寅印</h2><span class="animal" id="animal">虎</span></div>
+<div class="guide"><img id="targetPhoto" alt="寅印参考手势" src="seal-illustrations/tiger.png"></div>
+<div id="steps" aria-label="结印顺序" hidden></div>
+<div class="feedback" role="status" id="feedback">等待开启摄像头</div><div class="hold"><div id="holdFill"></div></div>
+<button id="restart" class="restart">重新练习</button>
+</section></div>
+<section class="library"><div class="library-heading"><h2 id="libraryTitle">十二基本印</h2><span id="bankHint">选择手印开始单项练习</span></div><div id="seals" class="seal-grid"></div><ol id="comboPreview" class="seal-grid" hidden></ol></section>
+</main>
+<dialog id="presetDialog" aria-labelledby="presetTitle">
+  <header><h2 id="presetTitle">练习组合</h2><form method="dialog"><button autofocus>关闭</button></form></header>
+  <div id="presetOptions"></div>
+  <button id="newCombo" type="button">新建自定义组合</button>
+  <form id="customCombo" hidden>
+    <label for="comboName">组合名称</label>
+    <input id="comboName" maxlength="30" required>
+    <div id="comboSigns" role="group" aria-label="按顺序添加结印"></div>
+    <p id="comboOrder" aria-live="polite"></p>
+    <div class="combo-actions">
+      <button id="undoSign" type="button">撤销末印</button>
+      <button id="cancelCombo" type="button">取消</button>
+      <button id="saveCombo" type="submit">保存并练习</button>
+    </div>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script></body></html>
