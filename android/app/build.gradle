@@ -1,0 +1,34 @@
+plugins {
+    id 'com.android.application' version '9.2.1'
+}
+
+android {
+    namespace 'app.sealdojo.practice'
+    compileSdk 36
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    defaultConfig {
+        applicationId 'app.sealdojo.practice'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+        ndk { abiFilters 'arm64-v8a', 'x86_64' }
+    }
+}
+
+def assetsDirectory = layout.buildDirectory.dir('practiceAssets').get().asFile
+def webAssets = tasks.register('stagePracticeAssets', Sync) {
+    from('../../practice/static') {
+        include 'index.html', 'app.js', 'engine.js', '*.css', 'dojo.webp', 'seal-illustrations/*.png'
+    }
+    into assetsDirectory
+}
+android.sourceSets.main.assets.srcDir(assetsDirectory)
+tasks.named('preBuild').configure { dependsOn webAssets }
+
+dependencies {
+    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.20.0'
+}

@@ -12,6 +12,8 @@
 .android-ui .model-control { flex-direction: column; align-items: end; gap: 0; font-size: 10px; }
 .android-ui .model-control select { border: 0; background: transparent; font-size: 13px; padding: 3px 0; }
 .android-ui .intro { margin: 19px 0 13px; }
+.android-ui #modelImport { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; font-size:13px; }
+.android-ui #importModel { min-height:40px; padding:6px 12px; border:1px solid #abbdb4; border-radius:5px; background:#eef3ef; color:inherit; }
 .android-ui .intro h1 { font-size: 31px; }
 .android-ui .tabs { margin-bottom: 10px; background: #e3e5da; }
 .android-ui .tabs button { min-height: 36px; }

@@ -5,6 +5,7 @@
 <main class="wrap">
 <div class="intro"><div><h1>单人练习</h1><p>跟随手势图结印，保持片刻即可确认。</p></div>
 <label class="model-control">识别模型<select id="model"><option value="yolov8">YOLOv8n</option><option value="yolox">YOLOX-Nano</option></select></label></div>
+<div id="modelImport" hidden><span id="modelStatus" role="status"></span><button id="importModel" type="button">导入模型</button></div>
 <div class="workbench">
 <section class="camera-panel" aria-label="摄像头练习"><div class="stage" id="stage">
 <div class="scenery"></div><video id="preview" autoplay muted playsinline></video><canvas id="overlay"></canvas>

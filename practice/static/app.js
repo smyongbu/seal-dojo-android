@@ -12,8 +12,9 @@ const combos = [
   {name:"十二印通练", signs:Object.keys(signs)}
 ];
 const $ = id => document.getElementById(id);
+const nativeModels = window.SealAndroid;
 const phoneRoot = document.getElementById("phoneApp");
-const androidUI = Boolean(phoneRoot) || new URLSearchParams(location.search).has("android-ui");
+const androidUI = Boolean(nativeModels || phoneRoot) || new URLSearchParams(location.search).has("android-ui");
 if (androidUI) {
   (phoneRoot || document.documentElement).classList.add("android-ui");
   document.querySelector(".workbench").before(document.querySelector(".tabs"), $("sequenceControl"));
@@ -250,11 +251,30 @@ $("model").onchange = () => {
   selection = $("model").value;
   try { localStorage.setItem("seal-model", selection); } catch {}
   interruptPending();
-  if (stream && !androidUI) {
+  if (nativeModels) {
+    updateModelStatus();
+    if (stream && !nativeModels.hasModel(selection)) stopCapture();
+  }
+  if (stream && (!androidUI || nativeModels)) {
     $("liveStatus").textContent = "正在切换模型";
-    if (!round.complete) feedback("模型已切换，请结" + title(round.expected));
+    if (mode !== "free" && !round.complete) feedback("模型已切换，请结" + title(round.expected));
   }
 };
+
+function updateModelStatus(message) {
+  $("modelStatus").textContent = message || (nativeModels.hasModel(selection) ? "可离线识别" : "当前模型待导入");
+  $("importModel").textContent = nativeModels.hasModel(selection) ? "更换模型" : "导入模型";
+}
+if (nativeModels) {
+  $("modelImport").hidden = false;
+  $("importModel").onclick = () => {
+    stopCapture();
+    nativeModels.importModel(selection);
+  };
+  window.sealImportStatus = updateModelStatus;
+  window.addEventListener("seal-pause", () => stopCapture());
+  updateModelStatus();
+}
 
 function idle(error = "") {
   const shared = $("source").value === "screen";
@@ -298,6 +318,10 @@ async function refreshDevices() {
 
 async function startCapture() {
   if (sourcePending || stream) return;
+  if (nativeModels && !nativeModels.hasModel(selection)) {
+    idle("请先导入当前选择的 ONNX 模型。");
+    return;
+  }
   const ticket = ++cameraTicket;
   sourcePending = true;
   const source = $("source").value;
@@ -321,10 +345,10 @@ async function startCapture() {
     stage.classList.toggle("mirrored", source !== "screen" && (track.getSettings().facingMode || source) !== "environment");
     $("liveTools").hidden = false;
     $("liveStatus").textContent = "正在加载模型";
-    if (!round.complete) feedback("请结" + title(round.expected));
+    if (mode !== "free" && !round.complete) feedback("请结" + title(round.expected));
     sourcePending = false;
     void refreshDevices();
-    if (androidUI) {
+    if (androidUI && !nativeModels) {
       $("liveStatus").textContent = "镜头预览";
       feedback("端侧识别待接入");
     } else {
@@ -382,6 +406,19 @@ async function runFrames(ticket) {
         capture.height = overlay.height = height;
       }
       capturePen.drawImage(video, 0, 0, width, height);
+      if (nativeModels) {
+        try {
+          const jpeg = capture.toDataURL("image/jpeg", .88).split(",")[1];
+          const data = JSON.parse(nativeModels.predict(selection, jpeg));
+          if (data.error) throw new Error(data.error);
+          renderDetection(data.detection, data.ms, stamp);
+        } catch (error) {
+          stopCapture(error.message);
+          return;
+        }
+        await new Promise(resolve => setTimeout(resolve, Math.max(12, 75 - (performance.now() - stamp))));
+        continue;
+      }
       const blob = await new Promise(resolve => capture.toBlob(resolve, "image/jpeg", .88));
       if (ticket !== cameraTicket) return;
       if (rev !== revision) continue;
