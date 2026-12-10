@@ -12,6 +12,12 @@ const combos = [
   {name:"十二印通练", signs:Object.keys(signs)}
 ];
 const $ = id => document.getElementById(id);
+const androidUI = new URLSearchParams(location.search).has("android-ui");
+if (androidUI) {
+  document.documentElement.classList.add("android-ui");
+  document.querySelector(".workbench").before(document.querySelector(".tabs"), $("sequenceControl"));
+  document.querySelector(".local").replaceWith(document.querySelector(".model-control"));
+}
 const video = $("preview");
 const stage = $("stage");
 const overlay = $("overlay");
@@ -226,7 +232,7 @@ $("model").onchange = () => {
   selection = $("model").value;
   try { localStorage.setItem("seal-model", selection); } catch {}
   interruptPending();
-  if (stream) {
+  if (stream && !androidUI) {
     $("liveStatus").textContent = "正在切换模型";
     if (!round.complete) feedback("模型已切换，请结" + title(round.expected));
   }
@@ -254,10 +260,10 @@ function stopCapture(message = "") {
   idle(message);
 }
 
-const phonePractice = /Android/i.test(navigator.userAgent) || new URLSearchParams(location.search).has("mobile");
+const phonePractice = androidUI || /Android/i.test(navigator.userAgent) || new URLSearchParams(location.search).has("mobile");
 if (phonePractice) {
   $("source").replaceChildren(new Option("前置摄像头", "user"), new Option("后置摄像头", "environment"));
-  document.querySelector(".local").lastChild.textContent = "电脑端识别";
+  if (!androidUI) document.querySelector(".local").lastChild.textContent = "电脑端识别";
 }
 async function refreshDevices() {
   if (phonePractice) return;
@@ -300,7 +306,12 @@ async function startCapture() {
     if (!round.complete) feedback("请结" + title(round.expected));
     sourcePending = false;
     void refreshDevices();
-    void runFrames(ticket);
+    if (androidUI) {
+      $("liveStatus").textContent = "镜头预览";
+      feedback("端侧识别待接入");
+    } else {
+      void runFrames(ticket);
+    }
   } catch (error) {
     if (ticket !== cameraTicket) return;
     const explanations = {

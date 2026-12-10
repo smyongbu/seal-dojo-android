@@ -1,0 +1,58 @@
+.android-ui {
+  --paper: #f3f2e9;
+  --ink: #173032;
+  --red: #a5402c;
+}
+.android-ui .wrap { width: min(calc(100% - 32px), 520px); }
+.android-ui .mast { background: var(--paper); color: var(--ink); border-bottom: 1px solid #caced0; }
+.android-ui .mast-inner { height: 60px; justify-content: space-between; gap: 8px; }
+.android-ui .brand { font-size: 21px; gap: 10px; }
+.android-ui .brand-mark { width: 30px; height: 32px; font-size: 23px; }
+.android-ui .nav-current, .android-ui .intro p { display: none; }
+.android-ui .model-control { flex-direction: column; align-items: end; gap: 0; font-size: 10px; }
+.android-ui .model-control select { border: 0; background: transparent; font-size: 13px; padding: 3px 0; }
+.android-ui .intro { margin: 19px 0 13px; }
+.android-ui .intro h1 { font-size: 31px; }
+.android-ui .tabs { margin-bottom: 10px; background: #e3e5da; }
+.android-ui .tabs button { min-height: 36px; }
+.android-ui #sequenceControl { margin: 0 0 10px; }
+.android-ui .workbench { display: flex; flex-direction: column; gap: 10px; }
+.android-ui .camera-panel { min-height: 0; }
+.android-ui .stage { flex: none; height: clamp(188px, 27svh, 264px); min-height: 0; }
+.android-ui .stage-head { inset: 10px 11px auto; }
+.android-ui .idle { inset: 46px 8px 10px; }
+.android-ui .camera-symbol { display: none; }
+.android-ui .idle h2 { font-size: 24px; }
+.android-ui .idle p { margin: 4px 0 12px; }
+.android-ui .primary { min-height: 40px; }
+.android-ui .readout { padding: 9px 4px; }
+.android-ui .readout div { flex-direction: column; gap: 2px; }
+.android-ui .readout span { font-size: 10px; }
+.android-ui .readout strong { font-size: 14px; }
+.android-ui .target-panel {
+  display: grid;
+  grid-template-columns: 86px minmax(0,1fr) auto;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 4px 12px;
+  padding: 12px;
+  background: #fcfcf7;
+}
+.android-ui .guide { grid-column: 1; grid-row: 1 / 5; height: 96px; background: #fff; }
+.android-ui .target-title { grid-column: 2; grid-row: 1; margin: 0; justify-content: start; gap: 8px; }
+.android-ui .target-title h2 { margin: 0; font-size: 28px; }
+.android-ui .animal { font-size: 13px; padding: 1px 4px; }
+.android-ui #steps { grid-column: 2 / 4; grid-row: 2; gap: 3px; margin: 0; }
+.android-ui .feedback { grid-column: 2 / 4; grid-row: 3; align-self: end; margin: 0; font-size: 13px; }
+.android-ui .hold { grid-column: 2 / 4; grid-row: 4; margin-bottom: 4px; }
+.android-ui .restart { grid-column: 3; grid-row: 1; margin: 0; align-self: center; }
+.android-ui .library { margin: 20px 0 28px; }
+.android-ui .library h2 { font-size: 22px; }
+.android-ui .library-heading { align-items: center; margin-bottom: 10px; gap: 10px; }
+.android-ui #bankHint { overflow-wrap: anywhere; text-align: right; }
+.android-ui .seal-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px; }
+.android-ui .seal img { height: 60px; }
+.android-ui .seal span { padding: 3px 0; }
+.android-ui #presetDialog { width: min(100%,540px); max-height: 90dvh; margin: auto auto 0; border-radius: 16px 16px 0 0; padding: 17px 16px max(20px,env(safe-area-inset-bottom)); }
+.android-ui #presetDialog header h2 { margin: 0; font-size: 23px; }
+.android-ui #presetDialog button { min-height: 40px; }
+.android-ui #comboName { font-size: 16px; min-width: 0; }
