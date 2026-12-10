@@ -15,6 +15,12 @@
 <div class="readout"><div><span>当前识别</span><strong id="detected">—</strong></div><div><span>置信度</span><strong id="confidence">—</strong></div><div><span>推理耗时</span><strong id="latency">—</strong></div></div>
 </section>
 <section class="target-panel" aria-label="练习目标">
+<select id="practiceKind" aria-label="结印方式" hidden>
+  <option value="single" hidden>选择结印方式</option>
+  <option value="random">随机结印</option>
+  <option value="sequence">顺序结印</option>
+  <option value="free">自由结印</option>
+</select>
 <div class="tabs" role="group" aria-label="练习模式"><button id="single" aria-pressed="true">单印练习</button><button id="sequence" aria-pressed="false">连印练习</button></div>
 <div id="sequenceControl" hidden><span>练习组合</span><button id="openPresets" type="button" aria-haspopup="dialog"></button></div>
 <div class="target-title"><h2 id="targetName">寅印</h2><span class="animal" id="animal">虎</span></div>

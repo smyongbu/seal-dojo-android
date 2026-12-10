@@ -37,6 +37,7 @@
   padding: 12px;
   background: #fcfcf7;
 }
+.android-ui #practiceKind { grid-column: 1 / -1; grid-row: 5; width: 100%; margin-top: 5px; }
 .android-ui .guide { grid-column: 1; grid-row: 1 / 5; height: 96px; background: #fff; }
 .android-ui .target-title { grid-column: 2; grid-row: 1; margin: 0; justify-content: start; gap: 8px; }
 .android-ui .target-title h2 { margin: 0; font-size: 28px; }

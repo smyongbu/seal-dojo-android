@@ -178,7 +178,7 @@ function drawTarget() {
     tag.className = index < round.index ? "done" : index === round.index ? "next" : "";
     if (index === round.index) tag.setAttribute("aria-current","step");
     $("steps").append(tag);
-    if (mode === "sequence") {
+    if (mode === "sequence" || mode === "random") {
       const card = document.createElement("li");
       card.className = "seal " + tag.className;
       if (index === round.index) card.setAttribute("aria-current", "step");
@@ -214,18 +214,35 @@ function interruptPending() {
 function setMode(next) {
   mode = next;
   interruptPending();
-  round.start(mode === "single" ? [singleTarget] : combos[selectedCombo].signs);
+  const ordered = mode === "sequence";
+  const random = mode === "random";
+  const free = mode === "free";
+  const targets = ordered ? combos[selectedCombo].signs : random ? Object.keys(signs) : [singleTarget];
+  if (random) {
+    for (let i = targets.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [targets[i], targets[j]] = [targets[j], targets[i]];
+    }
+  }
+  round.start(targets);
   $("single").setAttribute("aria-pressed", String(mode === "single"));
   $("sequence").setAttribute("aria-pressed", String(mode === "sequence"));
-  const isSequence = mode === "sequence";
-  $("sequenceControl").hidden = $("steps").hidden = !isSequence;
+  const isSequence = ordered || random;
+  $("practiceKind").value = mode;
+  for (const selector of [".target-title", ".guide", ".hold", "#restart"]) {
+    document.querySelector(selector).hidden = free;
+  }
+  $("sequenceControl").hidden = !ordered;
+  $("steps").hidden = !isSequence;
   $("seals").hidden = isSequence;
   $("comboPreview").hidden = !isSequence;
   $("libraryTitle").textContent = isSequence ? "练习组合" : "十二基本印";
-  $("bankHint").textContent = isSequence ? combos[selectedCombo].name : "选择手印开始单项练习";
+  $("bankHint").textContent = random ? "随机顺序" : ordered ? combos[selectedCombo].name : "选择手印开始单项练习";
   drawTarget();
-  feedback(stream ? "请结" + title(round.expected) : "等待开启画面");
+  feedback(free ? "自由结印，识别结果显示在画面下方" : stream ? "请结" + title(round.expected) : "等待开启画面");
 }
+$("practiceKind").hidden = !androidUI;
+$("practiceKind").onchange = event => setMode(event.target.value);
 $("single").onclick = () => setMode("single");
 $("sequence").onclick = () => setMode("sequence");
 $("restart").onclick = () => setMode(mode);
@@ -337,7 +354,7 @@ function renderDetection(detection, elapsed, stamp) {
   $("confidence").textContent = sign ? Math.round(detection.confidence * 100) + "%" : "—";
   $("latency").textContent = elapsed + " ms";
   $("liveStatus").textContent = "识别中";
-  if (round.complete) return;
+  if (mode === "free" || round.complete) return;
   const event = round.observe(sign, stamp);
   if (event) {
     drawTarget();
