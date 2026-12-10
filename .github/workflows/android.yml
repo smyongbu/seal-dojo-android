@@ -1,0 +1,51 @@
+name: 安卓开发包
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.5.1'
+      - name: 构建
+        run: |
+          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+          node --test practice/tests/engine.test.mjs
+          gradle -p android --no-daemon :app:assembleRelease
+      - name: 签名和核验
+        env:
+          SEAL_KEYSTORE_BASE64: ${{ secrets.SEAL_KEYSTORE_BASE64 }}
+          SEAL_KEYSTORE_PASSWORD: ${{ secrets.SEAL_KEYSTORE_PASSWORD }}
+        run: |
+          set -eu
+          test -n "$SEAL_KEYSTORE_BASE64"
+          test -n "$SEAL_KEYSTORE_PASSWORD"
+          umask 077
+          keyfile=$(mktemp "$RUNNER_TEMP/seal-signing.XXXXXX")
+          trap 'rm -f "$keyfile"' EXIT
+          printf '%s' "$SEAL_KEYSTORE_BASE64" | base64 --decode > "$keyfile"
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          unsigned=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          "$tools/zipalign" -f -p 4 "$unsigned" "$RUNNER_TEMP/seal-aligned.apk"
+          "$tools/apksigner" sign --ks "$keyfile" --ks-type PKCS12 --ks-key-alias seal-dojo-development \
+            --ks-pass env:SEAL_KEYSTORE_PASSWORD --key-pass env:SEAL_KEYSTORE_PASSWORD \
+            --out "$RUNNER_TEMP/seal-dojo.apk" "$RUNNER_TEMP/seal-aligned.apk"
+          "$tools/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/seal-dojo.apk"
+          "$tools/aapt" dump badging "$RUNNER_TEMP/seal-dojo.apk"
+          python -c 'import sys, zipfile; z = zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; assert not any(n.lower().endswith((".onnx", ".pt", ".tflite")) for n in z.namelist())' "$RUNNER_TEMP/seal-dojo.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seal-dojo-android
+          path: ${{ runner.temp }}/seal-dojo.apk
+          if-no-files-found: error
