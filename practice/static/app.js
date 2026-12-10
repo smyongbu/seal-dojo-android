@@ -12,9 +12,10 @@ const combos = [
   {name:"十二印通练", signs:Object.keys(signs)}
 ];
 const $ = id => document.getElementById(id);
-const androidUI = new URLSearchParams(location.search).has("android-ui");
+const phoneRoot = document.getElementById("phoneApp");
+const androidUI = Boolean(phoneRoot) || new URLSearchParams(location.search).has("android-ui");
 if (androidUI) {
-  document.documentElement.classList.add("android-ui");
+  (phoneRoot || document.documentElement).classList.add("android-ui");
   document.querySelector(".workbench").before(document.querySelector(".tabs"), $("sequenceControl"));
   document.querySelector(".local").replaceWith(document.querySelector(".model-control"));
 }
@@ -55,7 +56,7 @@ const presetDialog = $("presetDialog");
 const openPresets = $("openPresets");
 const presetOptions = $("presetOptions");
 openPresets.textContent = combos[selectedCombo].name;
-openPresets.onclick = () => presetDialog.showModal();
+openPresets.onclick = () => phoneRoot ? window.PhoneDialogs.open(presetDialog, phoneRoot) : presetDialog.showModal();
 
 function chooseCombo(index) {
   if (index !== selectedCombo) {
