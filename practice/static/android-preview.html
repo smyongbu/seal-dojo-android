@@ -1,23 +1,32 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-preview-key="seal-dojo-android-preview">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>安卓界面预览 · 结印道场</title>
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100dvh; display: grid; place-content: center; background: #dbe1da; }
-    .phone { width: min(406px, 100vw); height: min(868px, 96dvh); display: flex; flex-direction: column; background: #182627; padding: 8px; border-radius: 34px; box-shadow: 0 12px 44px #14262830; }
-    iframe { flex: 1; min-height: 0; width: 100%; border: none; border-radius: 26px 26px 4px 4px; background: #f3f2e9; }
-    .gesture { margin: 8px auto 2px; background: #c5cec6; border-radius: 3px; width: 98px; height: 4px; }
-    @media (max-width: 550px) {
-      .phone { width: 100vw; height: 100dvh; padding: 0; border-radius: 0; }
-      iframe { border-radius: 0; }
-      .gesture { display: none; }
-    }
-  </style>
-</head>
+  <title>结印道场 · 安卓预览</title>
+  <link rel="stylesheet" href="preview-template/preview.css">
+
+<link rel="stylesheet" href="preview-template/ratio-tooltips.css"><link rel="stylesheet" href="preview-template/preview-theme.css"><script src="preview-template/preview-theme.js"></script></head>
 <body>
-  <main class="phone"><iframe src="./?android-ui" title="结印道场安卓界面" allow="camera"></iframe><div class="gesture" aria-hidden="true"></div></main>
-</body>
+  <div class="preview-layout">
+    <aside class="preview-guide">
+
+      <h1 id="previewTitle">结印道场</h1><div class="preview-theme-controls"><label><input id="previewDarkMode" type="checkbox" role="switch">暗黑模式</label></div>
+      <p>单人练习界面预览。可切换模型、选择手印和编辑连印组合。</p>
+      <p class="screen-ratio">屏幕比例（长边:短边）</p><div class="size-switch ratios" role="group" aria-label="屏幕比例"><button type="button" data-ratio="16" aria-pressed="false">16:9</button><button type="button" data-ratio="18" aria-pressed="false">18:9</button><button type="button" data-ratio="19.5" aria-pressed="true" class="is-active">19.5:9</button><button type="button" data-ratio="20" aria-pressed="false">20:9</button></div>
+      <div class="size-switch preview-mode" aria-label="缩放模式"><select id="scaleSelect" aria-label="预览缩放" title="选择自适应或固定缩放百分比"><option value="auto" selected>自适应</option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option><option value="125">125%</option></select><label class="gesture-color-control" for="gestureColor">手势区<select id="gestureColor" aria-label="系统手势区域颜色"><option value="#000000">纯黑</option><option value="#151515" selected>深灰</option><option value="#e5e5e5">浅灰</option><option value="#ffffff">白色</option></select></label></div>
+
+      
+    </aside>
+    <section class="phone-stage" aria-label="手机界面预览">
+      <div class="phone-frame" id="phoneFrame">
+        <iframe id="previewApp" title="结印道场安卓界面" allow="camera" src="./?android-ui"></iframe>
+        <div class="android-gesture-bar" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+  </div>
+
+
+  <script src="preview-template/preview.js"></script>
+<script src="preview-template/ratio-tooltips.js"></script></body>
 </html>
